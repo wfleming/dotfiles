@@ -51,9 +51,6 @@ aurto init
 aurto add aurto aurutils ${aur_packages}
 sudo pacman -S --noconfirm ${aur_packages}
 
-# mullvad config
-mullvad relay set tunnel-protocol wireguard
-
 echo "==== enabling systemd units"
 sudo systemctl enable mullvad-daemon
 systemctl --user enable --now \
