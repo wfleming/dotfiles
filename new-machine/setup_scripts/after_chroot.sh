@@ -14,8 +14,6 @@ ln -s $(which nvim) /usr/bin/vim
 echo "==== Font setup"
 ln -s /usr/share/fontconfig/conf.avail/70-no-bitmaps.conf /etc/fonts/conf.d
 ln -s /usr/share/fontconfig/conf.avail/10-sub-pixel-rgb.conf /etc/fonts/conf.d
-sed 's/^#export FREETYPE_PROPERTIES/export FREETYPE_PROPERTIES/' /etc/profile.d/freetype2.sh > /etc/profile.d/freetype2.sh.new
-mv /etc/profile.d/freetype2.sh{.new,}
 
 "${setup_base_dir}/locale_misc.sh"
 "${setup_base_dir}/mkinitcpio.sh"
