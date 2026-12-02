@@ -1,0 +1,51 @@
+#!/bin/sh
+#
+# Wrapper script: `podman-compose` lacks `rm`, so emulate `docker compose rm` here.
+# Flags before `rm` command are not honored: `rm` must be first arg for emulation to work.
+
+self=$(realpath "$0")
+real=$(which -a podman-compose | while read -r p; do
+  [ "$(realpath "$p")" != "$self" ] && echo "$p" && break
+done)
+[ -n "$real" ] || { echo "podman-compose: not found in PATH" >&2; exit 127; }
+
+compose_rm() {
+  force= stop= vol=
+  while [ $# -gt 0 ]; do
+    case $1 in
+      -f|--force) force=1 ;;
+      -s|--stop) stop=1 ;;
+      -v|--volumes) vol=-v ;;
+      -a|--all) ;;
+      --) shift; break ;;
+      -[!-]?*) rest=${1#-}; shift; set -- "-${rest%"${rest#?}"}" "-${rest#?}" "$@"; continue ;;
+      -*) echo "podman-compose rm: unknown flag $1" >&2; return 2 ;;
+      *) break ;;
+    esac
+    shift
+  done
+
+  project=${COMPOSE_PROJECT_NAME:-$(basename "$PWD" | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9_.-')}
+  status_filter=${stop:-"status=exited"}
+  [ -n "$stop" ] && status_filter=
+  ids=$(for svc in "${@:-}"; do
+    podman ps -aq --filter "label=io.podman.compose.project=$project" \
+      ${svc:+--filter "label=io.podman.compose.service=$svc"} \
+      ${status_filter:+--filter "$status_filter" --filter status=created}
+  done)
+  [ -z "$ids" ] && { echo "No stopped containers"; return 0; }
+
+  if [ -z "$force" ]; then
+    echo "Going to remove: $(echo $ids | tr ' ' ',')"
+    printf "Are you sure? [yN] "
+    read -r answer
+    case $answer in [yY]*) ;; *) return 0 ;; esac
+  fi
+
+  [ -n "$stop" ] && podman stop $ids >/dev/null
+  podman rm $vol $ids
+}
+
+[ "$1" = rm ] && { shift; compose_rm "$@"; exit; }
+
+exec "$real" "$@"
