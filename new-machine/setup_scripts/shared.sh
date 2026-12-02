@@ -8,7 +8,7 @@ crypt_dev=/dev/mapper/cryptroot
 check_internet() {
   echo "== Connect to Internet"
 
-  if netcat --wait=5 --zero 1.1.1.1 53; then
+  if nc -w 5 -z 1.1.1.1 53; then
     echo "==== Internet already connected"
   else
     echo "==== Internet not connected"
