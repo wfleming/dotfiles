@@ -30,6 +30,7 @@ pacstrap_pkgs="${pacstrap_pkgs} xdg-desktop-portal xdg-desktop-portal-wlr" # for
 pacstrap_pkgs="${pacstrap_pkgs} pass pass-otp browserpass browserpass-firefox" # password management
 pacstrap_pkgs="${pacstrap_pkgs} neomutt elinks offlineimap msmtp" # mail
 pacstrap_pkgs="${pacstrap_pkgs} rustup" # language package managers
+pacstrap_pkgs="${pacstrap_pkgs} rbenv ruby-build" # ruby language management
 pacstrap_pkgs="${pacstrap_pkgs} docker docker-compose" # containers
 pacstrap_pkgs="${pacstrap_pkgs} chromium" # I use FF and will install it via AUR later, but need chrome for browser testing sometimes
 pacstrap_pkgs="${pacstrap_pkgs} neovim fzf ctags ripgrep sxiv git github-cli jq bzip2 unzip" # etc
