@@ -12,6 +12,9 @@ useradd "${username}" \
   --user-group \
   --groups wheel
 
+usermod --add-subuids 10000-75535 "${username}"
+usermod --add-subgids 10000-75535 "${username}"
+
 echo "==== set a password for ${username}"
 passwd "${username}"
 
