@@ -48,4 +48,4 @@ elif lscpu | grep Model | grep AMD; then
   pacstrap_pkgs="${pacstrap_pkgs} amd-ucode vulkan-radeon mesa libva-utils"
 fi
 
-pacstrap /mnt ${pacstrap_pkgs}
+pacstrap -K /mnt ${pacstrap_pkgs}
