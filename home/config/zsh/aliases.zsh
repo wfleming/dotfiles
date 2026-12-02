@@ -1,6 +1,5 @@
 ###### ALIASES #####
 
-alias vim=nvim
 alias v=nvim
 alias less="less -Ri"
 alias ls='ls -F --color=auto'
