@@ -48,7 +48,7 @@ lvcreate -l 100%FREE RootLvmVols -n root
 echo "== Format partitions"
 
 mkfs.fat -F32 "${boot_partition}"
-mkfs.ext4 /dev/RootLvmVols/root
+mkfs.btrfs /dev/RootLvmVols/root --label root
 mkswap /dev/RootLvmVols/swap
 
 echo "== Mount disk for installation"
