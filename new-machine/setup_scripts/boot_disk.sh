@@ -42,7 +42,8 @@ cryptsetup luksFormat "${root_partition}"
 cryptsetup open "${root_partition}" cryptroot
 pvcreate "${crypt_dev}"
 vgcreate RootLvmVols "${crypt_dev}"
-lvcreate -L 8G RootLvmVols -n swap
+ram_kb=$(awk '/^MemTotal:/ { print $2 }' /proc/meminfo)
+lvcreate -L "${ram_kb}k" RootLvmVols -n swap
 lvcreate -l 100%FREE RootLvmVols -n root
 
 echo "== Format partitions"
