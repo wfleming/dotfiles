@@ -36,7 +36,6 @@ echo "== adding contents to iso filesystem"
   mkdir -p installer/home
   cp --archive \
     /home/will/.aws \
-    /home/will/.docker \
     /home/will/.mozilla \
     /home/will/.password-store \
     /home/will/.ssh \

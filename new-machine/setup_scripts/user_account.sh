@@ -10,7 +10,7 @@ useradd "${username}" \
   --home-dir "/home/${username}" \
   --shell /usr/bin/zsh \
   --user-group \
-  --groups wheel,docker
+  --groups wheel
 
 echo "==== set a password for ${username}"
 passwd "${username}"

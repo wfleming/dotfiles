@@ -44,7 +44,6 @@ install -dm0 ~/.dropbox-dist
 echo "==== enabling systemd units"
 sudo systemctl enable --now \
   bluetooth \
-  docker.socket \
   iwd \
   mnt-bragi-pool.automount \
   pac-gen-mirrorlist.timer \
