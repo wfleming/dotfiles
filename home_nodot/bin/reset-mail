@@ -1,0 +1,53 @@
+#!/bin/sh
+#
+# Trim local mail by re-downloading it from scratch: offlineimap's `maxage`
+# limits what gets synced, but never prunes mail that has since aged out.
+# The old mail and sync state are kept in a backup dir for manual deletion.
+set -e
+
+mail_dir="$HOME/mail"
+state_dir="$HOME/.config/offlineimap"
+backup_dir="$HOME/mail.bak"
+timers="imap-sync-quick.timer imap-sync-full.timer"
+services="imap-sync-quick.service imap-sync-full.service"
+
+die() {
+  echo "reset-mail: $1" >&2
+  exit 1
+}
+
+[ ! -e "$backup_dir" ] || die "$backup_dir exists: check it and delete it first"
+! pgrep -x neomutt >/dev/null || die "quit neomutt first"
+
+echo "This moves $mail_dir to $backup_dir and re-downloads mail from the server."
+printf "Continue? [yN] "
+read -r answer
+[ "$answer" = y ] || exit 1
+
+active_timers=$(for t in $timers; do
+  if systemctl --user is-active --quiet "$t"; then echo "$t"; fi
+done)
+restart_timers() {
+  [ -z "$active_timers" ] || systemctl --user start $active_timers
+}
+trap restart_timers EXIT
+trap 'exit 130' INT TERM
+
+systemctl --user stop $timers $services
+! pgrep -f 'bin/offlineimap' >/dev/null || die "offlineimap is still running"
+
+echo "== Pushing local changes to the server"
+offlineimap || die "sync failed, nothing has been moved"
+
+echo "== Moving old mail and sync state to $backup_dir"
+mkdir -p "$backup_dir/state"
+# State must move first: sync state without its mail looks like mass deletion,
+# and the next sync would delete that mail from the server.
+mv "$state_dir"/Account-* "$state_dir"/Repository-* "$backup_dir/state/"
+mv "$mail_dir" "$backup_dir/mail"
+
+echo "== Downloading mail"
+offlineimap || die "download had errors: re-run \`offlineimap\` until clean"
+
+du -sh "$backup_dir/mail" "$mail_dir"
+echo "Done. Once local & server mail look right: rm -rf $backup_dir"

@@ -6,6 +6,7 @@ pythonfile = ~/.config/offlineimap/utils.py
 [Account Personal]
 localRepository = PersonalLocal
 remoteRepository = PersonalRemote
+maxage = 365
 
 [Repository PersonalLocal]
 type = Maildir
@@ -26,6 +27,7 @@ folderfilter = lambda foldername: foldername not in [ 'Notes' ]
 [Account CustomMade]
 localRepository = CustomMadeLocal
 remoteRepository = CustomMadeRemote
+maxage = 365
 
 [Repository CustomMadeLocal]
 type = Maildir
