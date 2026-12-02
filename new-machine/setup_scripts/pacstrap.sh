@@ -13,6 +13,7 @@ curl --location "https://archlinux.org/mirrorlist/?country=CA&country=US&protoco
 echo "==== running pacstrap to install base packages"
 
 pacstrap_pkgs="base base-devel linux linux-firmware" # the most basic basics
+pacstrap_pkgs="${pacstrap_pkgs} btrfs-progs"
 pacstrap_pkgs="${pacstrap_pkgs} lvm2" # for encrypted root fs
 pacstrap_pkgs="${pacstrap_pkgs} man-db man-pages" # knowing how things work is handy
 pacstrap_pkgs="${pacstrap_pkgs} iwd dhcpcd iw bind" # networking - iwd preferred, iw useful for some debugging
