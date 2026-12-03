@@ -46,6 +46,7 @@ run_backup() {
     --exclude "$HOME/.config/nvim/tmp" \
     --exclude "$HOME/.dropbox" \
     --exclude "$HOME/.dropbox-dist" \
+    --exclude "$HOME/.local/share/containers/storage" \
     --exclude "$HOME/.mozilla" \
     --exclude "$HOME/.rbenv" \
     --exclude "$HOME/.rustup" \
