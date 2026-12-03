@@ -1,0 +1,75 @@
+#!/usr/bin/python3 -IS
+"""Mutt query_command: search the local vCard contacts by name or email."""
+
+import os
+import re
+import sys
+
+CONTACTS_DIR = "~/.contacts/Default"
+
+# FN and EMAIL properties, with optional group prefix ("item1.") and any
+# folded continuation lines. Anchoring on a literal newline keeps the scan fast.
+PROPERTY = re.compile(r"\n(?:[A-Za-z0-9-]+\.)?(FN|EMAIL)([;:].*(?:\n[ \t].*)*)")
+# Parameters (possibly containing quoted colons), then the value.
+VALUE = re.compile(r'(?:;(?:"[^"]*"|[^":;])*)*:(.*)')
+ESCAPE = re.compile(r"\\(.)")
+
+
+def clean(raw):
+    value = ESCAPE.sub(lambda m: " " if m[1] in "nN" else m[1], raw)
+    return value.replace("\t", " ").strip()
+
+
+def read_card(path):
+    # Text mode normalizes CRLF to LF.
+    with open(path, encoding="utf-8", errors="replace") as f:
+        text = "\n" + f.read()
+    name, emails = "", []
+    for prop, rest in PROPERTY.findall(text):
+        match = VALUE.match(rest.replace("\n ", "").replace("\n\t", ""))
+        if not match:
+            continue
+        value = clean(match[1])
+        if prop == "FN":
+            name = value
+        elif value:
+            emails.append(value)
+    return name, emails
+
+
+def search(directory, query):
+    query = query.casefold()
+    results = []
+    with os.scandir(directory) as entries:
+        for entry in entries:
+            if not entry.name.endswith(".vcf"):
+                continue
+            try:
+                name, emails = read_card(entry.path)
+            except OSError as e:
+                print(f"mutt-contacts: {e}", file=sys.stderr)
+                continue
+            for email in emails:
+                if query in name.casefold() or query in email.casefold():
+                    results.append((name.casefold(), name, email))
+    return sorted(results)
+
+
+def main():
+    query = " ".join(sys.argv[1:])
+    directory = os.path.expanduser(CONTACTS_DIR)
+    try:
+        results = search(directory, query)
+    except OSError as e:
+        print(e)
+        return 1
+    # Mutt shows the first line as a status message and parses the rest.
+    print(f"{len(results)} matching addresses")
+    for _, name, email in results:
+        print(f"{email}\t{name}")
+    return 0 if results else 1
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(main())

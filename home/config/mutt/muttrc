@@ -45,7 +45,7 @@ set status_format = "%f %r [Msgs: %m%?u? (%u)?]   (%s/%S%?V?|%V?)%> (%P)   "
 set display_filter="exec sed --regexp-extended \"s/^Date:\\s*(([F-Wa-u]{3},\\s*)?[[:digit:]]{1,2}\\s+[A-Sa-y]{3}\\s+[[:digit:]]{4}\\s+[[:digit:]]{1,2}:[[:digit:]]{1,2}(:[[:digit:]]{1,2})?\\s+[+-][[:digit:]]{4}).*$/date +'Date: %a, %d %b %Y %H:%M:%S %z' -d '\\1'/e\""
 
 # auto-complete contacts when composing
-set query_command = "mates mutt-query '%s'"
+set query_command = "mutt-contacts '%s'"
 
 # manage headers I want to see
 ignore *                               # first, ignore all headers

@@ -4,7 +4,7 @@ After=network.target network-online.target dbus.socket
 
 [Service]
 Type=exec
-ExecStart=/usr/bin/env %h/bin/sync-contacts
+ExecStart=/usr/bin/vdirsyncer sync fastmail_contacts
 RuntimeMaxSec=30min
 
 [Install]
