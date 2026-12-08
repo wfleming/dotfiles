@@ -43,7 +43,39 @@ compose_rm() {
   fi
 
   [ -n "$stop" ] && podman stop $ids >/dev/null
-  podman rm $vol $ids
+
+  # Remove in reverse dependency order: podman refuses to rm a container while
+  # dependents (depends_on, network_mode: service:x, etc.) still exist. Each output
+  # line is a batch whose containers no remaining selected container depends on.
+  order=$(podman inspect --format '{{.Id}}{{range .Dependencies}} {{.}}{{end}}' $ids | awk '
+    { id[NR] = $1; line[$1] = $0 }
+    END {
+      left = NR
+      while (left > 0) {
+        delete held
+        for (i = 1; i <= NR; i++) {
+          if (done[id[i]]) continue
+          n = split(line[id[i]], f, " ")
+          for (j = 2; j <= n; j++) held[f[j]] = 1
+        }
+        batch = ""
+        for (i = 1; i <= NR; i++)
+          if (!done[id[i]] && !held[id[i]]) batch = batch " " id[i]
+        if (batch == "")  # cycle: should not happen, remove the rest and let podman complain
+          for (i = 1; i <= NR; i++) if (!done[id[i]]) batch = batch " " id[i]
+        n = split(batch, b, " ")
+        for (k = 1; k <= n; k++) { done[b[k]] = 1; left-- }
+        print substr(batch, 2)
+      }
+    }')
+
+  rc=0
+  while read -r batch; do
+    podman rm $vol $batch </dev/null || rc=$?
+  done <<EOF
+$order
+EOF
+  return $rc
 }
 
 [ "$1" = rm ] && { shift; compose_rm "$@"; exit; }
