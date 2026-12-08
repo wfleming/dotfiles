@@ -7,7 +7,7 @@ setup_base_dir=$(dirname $0)
 echo "==== mkinitcpio"
 # https://wiki.archlinux.org/title/Dm-crypt/Encrypting_an_entire_system#LVM_on_LUKS
 # systemd-based initramfs
-hooks="base systemd autodetect microcode modconf kms keyboard keymap sd-vconsole block sd-encrypt lvm2 filesystems fsck resume"
+hooks="base systemd autodetect microcode modconf kms keyboard sd-vconsole block sd-encrypt lvm2 filesystems fsck resume"
 sed -e "s/^HOOKS=.*/HOOKS=(${hooks})/" /etc/mkinitcpio.conf > /etc/mkinitcpio.conf.new
 mv /etc/mkinitcpio.conf{.new,}
 # set lz4 for compression
@@ -29,10 +29,7 @@ kernel_opts="$kernel_opts resume=/dev/RootLvmVols/swap rw"
 #   switching between them and needing to address different interface names is a
 #   pain.
 kernel_opts="$kernel_opts net.ifnames=0"
-if lscpu | grep Model | grep Intel; then
-  ucode_pkg="intel-ucode"
-elif lscpu | grep Model | grep AMD; then
-  ucode_pkg="amd-ucode"
+if lscpu | grep Model | grep AMD; then
   # https://wiki.archlinux.org/title/Lenovo_ThinkPad_T14_(AMD)_Gen_2#AMD_P-State
   kernel_opts="$kernel_opts amd_pstate=passive"
   cat <<EOF > /etc/modprobe.d/blacklist-acpi_cpufreq.conf
@@ -45,7 +42,6 @@ mkdir -p /boot/loader/entries
 cat <<EOF > /boot/loader/entries/arch.conf
 title   Arch Linux
 linux   /vmlinuz-linux
-initrd  /${ucode_pkg}.img
 initrd  /initramfs-linux.img
 options $kernel_opts
 EOF
