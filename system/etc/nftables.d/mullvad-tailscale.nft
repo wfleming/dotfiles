@@ -1,0 +1,26 @@
+#!/usr/bin/nft -f
+#
+# Mullvad's firewall drops traffic that isn't going through its tunnel, which
+# includes the tailnet. These are the marks Mullvad's own split tunneling uses
+# to exempt traffic, so applying them to tailnet traffic lets Tailscale keep
+# working while Mullvad is connected.
+
+define MULLVAD_CT_MARK = 0x00000f41
+define MULLVAD_META_MARK = 0x6d6f6c65
+
+# create-then-delete makes reloading idempotent without touching Mullvad's tables
+table inet mullvad-tailscale
+delete table inet mullvad-tailscale
+
+table inet mullvad-tailscale {
+  chain outgoing {
+    type route hook output priority -100; policy accept;
+    ip daddr 100.64.0.0/10 ct mark set $MULLVAD_CT_MARK meta mark set $MULLVAD_META_MARK
+    ip6 daddr fd7a:115c:a1e0::/48 ct mark set $MULLVAD_CT_MARK meta mark set $MULLVAD_META_MARK
+  }
+
+  chain incoming {
+    type filter hook input priority -100; policy accept;
+    iifname "tailscale0" ct mark set $MULLVAD_CT_MARK meta mark set $MULLVAD_META_MARK
+  }
+}

@@ -1,0 +1,13 @@
+// Rex login server account policy, used instead of the package's
+// /etc/rex/accounts.jsonc so the package can own that file.
+//
+// FILL IN: system/install.sh copies this to /etc/rex/login-accounts.jsonc;
+// replace FILL-IN-MY-LOGIN@example.com there with my Tailscale login, keeping
+// the `tailscale:` prefix. Until then it matches nobody, so Rex admits no one
+// over the tailnet.
+{
+  "version": 1,
+  "accounts": {
+    "will": { "principals": ["tailscale:FILL-IN-MY-LOGIN@example.com"] },
+  },
+}

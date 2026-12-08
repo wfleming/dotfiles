@@ -46,10 +46,12 @@ sudo systemctl enable --now \
   bluetooth \
   iwd \
   mnt-bragi-pool.automount \
+  mullvad-tailscale \
   pac-gen-mirrorlist.timer \
   systemd-networkd \
   systemd-resolved \
-  systemd-timesyncd
+  systemd-timesyncd \
+  tailscaled
 
 echo "==== User account created"
 echo "     You need to reboot to continue:"

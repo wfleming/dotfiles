@@ -17,6 +17,7 @@ pacstrap_pkgs="${pacstrap_pkgs} btrfs-progs"
 pacstrap_pkgs="${pacstrap_pkgs} lvm2" # for encrypted root fs
 pacstrap_pkgs="${pacstrap_pkgs} man-db man-pages" # knowing how things work is handy
 pacstrap_pkgs="${pacstrap_pkgs} iwd dhcpcd iw bind" # networking - iwd preferred, iw useful for some debugging
+pacstrap_pkgs="${pacstrap_pkgs} tailscale" # private network
 pacstrap_pkgs="${pacstrap_pkgs} openssh sudo" # ssh & sudo
 pacstrap_pkgs="${pacstrap_pkgs} openbsd-netcat" # needed after restart for setup script
 pacstrap_pkgs="${pacstrap_pkgs} udisks2" # removable media in userland

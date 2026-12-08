@@ -49,8 +49,19 @@ aurto init
 aurto add aurto aurutils ${aur_packages}
 sudo pacman -S --noconfirm ${aur_packages}
 
+echo "==== Install rex"
+# repo config is /etc/pacman.d/rex.conf, installed by system/install.sh
+rex_key=$(mktemp)
+curl -fsSL https://pkgs.superlogical.com/rex/keys/rex.asc > "${rex_key}"
+sudo pacman-key --add "${rex_key}"
+sudo pacman-key --lsign-key E28636AC71905C6DDE40C1EDFAA6B80F641307A7
+rm "${rex_key}"
+grep --quiet --fixed-strings "Include = /etc/pacman.d/rex.conf" /etc/pacman.conf \
+  || echo "Include = /etc/pacman.d/rex.conf" | sudo tee --append /etc/pacman.conf > /dev/null
+sudo pacman -Syu --noconfirm rex
+
 echo "==== enabling systemd units"
-sudo systemctl enable mullvad-daemon
+sudo systemctl enable mullvad-daemon rex-login-server
 systemctl --user enable --now \
   ssh-agent \
   imap-sync-full.timer \
@@ -73,4 +84,6 @@ printf "\t- configure dropbox (configure in GUI)\n"
 printf "\t- run 'vdirsyncer discover fastmail_contacts' to prep contact syncing\n"
 printf "\t- test gpg-agent/ssh, test imap-sync systemd unit\n"
 printf "\t- mullvad account login\n"
+printf "\t- tailscale: 'sudo tailscale up', then 'sudo tailscale serve --bg --https=443 unix:/run/rex/serve.sock'\n"
+printf "\t- fill in Tailscale login in /etc/rex/login-accounts.jsonc, then 'sudo systemctl reload rex-login-server'\n"
 printf "\t- re-clone work git repos, copy over env for those\n"

@@ -3,7 +3,7 @@ Description=The NAS at home
 After=network-online.target
 
 [Mount]
-What=bragi.local:/mnt/pool
+What=bragi:/mnt/pool
 Where=/mnt/bragi/pool
 Type=nfs
 Options=nofail,noatime,nolock,tcp,soft

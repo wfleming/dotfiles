@@ -1,0 +1,12 @@
+[Unit]
+Description=Let tailnet traffic bypass the Mullvad firewall
+After=nftables.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/nft -f /etc/nftables.d/mullvad-tailscale.nft
+ExecStop=/usr/bin/nft delete table inet mullvad-tailscale
+
+[Install]
+WantedBy=multi-user.target
