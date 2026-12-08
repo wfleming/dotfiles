@@ -4,7 +4,7 @@ set -e
 setup_base_dir=$(dirname $0)
 . "${setup_base_dir}/shared.sh"
 
-export GIT_SSH_COMMAND="ssh -i ~/.ssh/id_ed25519"
+export GIT_SSH_COMMAND="ssh -i ~/.ssh/id_ecdsa"
 
 echo "==== copying private/local dotfiles from ${setup_base_dir}"
 cd ~

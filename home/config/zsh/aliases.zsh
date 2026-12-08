@@ -14,7 +14,7 @@ ssh-add() {
   if [[ $# > 0 ]]; then
     "$real_bin" "$@"
   else
-    "$real_bin" ~/.ssh/id_ed25519 ~/.ssh/id_sign
+    "$real_bin" ~/.ssh/id_ecdsa ~/.ssh/id_sign_ecdsa
   fi
 }
 

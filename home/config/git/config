@@ -1,7 +1,7 @@
 [user]
   name = Will Fleming
   email = will@flemi.ng
-  signingkey = ~/.ssh/id_sign.pub
+  signingkey = ~/.ssh/id_sign_ecdsa.pub
 [gpg]
   format = "ssh"
 [gpg "ssh"]
