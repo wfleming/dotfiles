@@ -45,9 +45,9 @@ pacstrap_pkgs="${pacstrap_pkgs} gtk2-compat" # gnupg pinentry use gtk if avail, 
 pacstrap_pkgs="${pacstrap_pkgs} restic" # backups
 
 if lscpu | grep Model | grep Intel; then
-  pacstrap_pkgs="${pacstrap_pkgs} intel-ucode intel-media-driver"
+  pacstrap_pkgs="${pacstrap_pkgs} intel-ucode intel-media-driver vulkan-intel libva-utils vpl-gpu-rt"
 elif lscpu | grep Model | grep AMD; then
-  pacstrap_pkgs="${pacstrap_pkgs} amd-ucode vulkan-radeon mesa libva-utils"
+  pacstrap_pkgs="${pacstrap_pkgs} amd-ucode vulkan-radeon libva-utils"
 fi
 
 pacstrap -K /mnt ${pacstrap_pkgs}
